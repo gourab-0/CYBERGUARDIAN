@@ -36,23 +36,23 @@ CyberGuardian is a comprehensive, local-first cybersecurity platform designed fo
 ### Guest Dashboard
 <img src="images/dashboard-guest.png" width="100%" alt="Guest Dashboard">
 
-### Login Page
-<img src="images/loginpage.png" width="100%" alt="Login Page">
-
-### Registration Page
-<img src="images/registerpage.png" width="100%" alt="Registration Page">
+### Authentication Pages
+<div align="center">
+  <img src="images/loginpage.png" width="48%" alt="Login Page">
+  <img src="images/registerpage.png" width="48%" alt="Registration Page">
+</div>
 
 ### Phishing Detector
-<img src="images/phishingdet.png" width="100%" alt="Phishing Detector">
+<img src="images/phishing-detector-page.png" width="100%" alt="Phishing Detector">
 
 ### Threat Intelligence
-<img src="images/threatdet.png" width="100%" alt="Threat Intelligence">
+<img src="images/threat-detectot-page.png" width="100%" alt="Threat Intelligence">
 
 ### Vulnerability Scanner
-<img src="images/vulnerability-scanner.png" width="100%" alt="Vulnerability Scanner">
+<img src="images/vulnerability-scanner-page.png" width="100%" alt="Vulnerability Scanner">
 
 ### Full Security Scan
-<img src="images/fullscanpage.png" width="100%" alt="Full Security Scan">
+<img src="images/fullscan-page.png" width="100%" alt="Full Security Scan">
 
 ---
 
