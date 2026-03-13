@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* WCAG AA compliant color scheme for cybersecurity dashboard */
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 84% 4.9%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 75.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 50.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 217.2 91.2% 70%;
+  --radius: 0.5rem;
+  
+  --chart-1: 220 70% 60%;
+  --chart-2: 160 60% 55%;
+  --chart-3: 30 80% 65%;
+  --chart-4: 280 65% 70%;
+  --chart-5: 340 75% 65%;
+  
+  --sidebar: 222.2 84% 4.9%;
+  --sidebar-foreground: 210 40% 98%;
+  --sidebar-primary: 217.2 91.2% 59.8%;
+  --sidebar-primary-foreground: 222.2 84% 4.9%;
+  --sidebar-accent: 217.2 32.6% 17.5%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-border: 217.2 32.6% 17.5%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
+  
+  --focus-ring: 217.2 91.2% 70%;
+  --text-high-contrast: 210 40% 95%;
+  --text-medium-contrast: 215 20.2% 78%;
+  --text-low-contrast: 215 20.2% 65%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.8); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* === ACCESSIBILITY === */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  padding: 8px;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 600;
+  z-index: 1000;
+  transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
+
+/* === LAYOUT FIXES === */
+
+/* Root container should allow scrolling */
+#root {
+  min-height: 100vh;
+}
+
+/* Dashboard Sidebar - fixed to left */
+.sidebar-fixed {
+  position: fixed !important;
+  left: 0;
+  top: 4rem; /* Below header */
+  bottom: 0;
+  width: 16rem;
+  z-index: 40;
+  background-color: hsl(var(--sidebar));
+  border-right: 1px solid hsl(var(--sidebar-border));
+}
+
+/* Dashboard Header - fixed to top */
+header.fixed {
+  height: 4rem;
+  z-index: 50;
+  width: 100%;
+}
+
+/* Main Content Area - Scrollable */
+#main-dashboard-content {
+  margin-left: 16rem;
+  margin-top: 4rem;
+  padding: 1.5rem;
+  min-height: calc(100vh - 4rem);
+  position: relative;
+  z-index: 10;
+}
+
+/* Ensure inputs and buttons are always interactive */
+input, button, a, [role="button"] {
+  pointer-events: auto !important;
+}
+
+/* Loading Screen Fix */
+#loading-screen {
+  transition: opacity 0.5s ease-out, visibility 0.5s;
+}
+
+#loading-screen[style*="opacity: 0"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Remove all aggressive containment that blocks interactivity */
+.flex-optimized, .grid-optimized, .critical-above-fold {
+  display: flex;
+  contain: none !important;
+}
+
+.grid-optimized {
+  display: grid;
+}
+
+.critical-above-fold {
+  display: block;
+}
+
+/* Sidebar scroll fix */
+.sidebar-fixed > div {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-fixed .space-y-2 {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Global scrollbar styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted));
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}

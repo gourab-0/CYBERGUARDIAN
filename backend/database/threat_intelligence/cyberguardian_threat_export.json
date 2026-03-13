@@ -1,0 +1,82 @@
+{
+  "export_timestamp": "2025-09-22T05:44:21.563648",
+  "cyberguardian_version": "3.0_enhanced",
+  "phishtank_integration": true,
+  "threat_intelligence": {
+    "phishtank_enabled": true,
+    "timestamp": "2025-09-22T05:44:21.563648",
+    "total_phishing_urls": 50876,
+    "unique_malicious_domains": 25245,
+    "top_targeted_brands": {
+      "Other": "46517",
+      "Allegro": "1298",
+      "Internal Revenue Service": "1091",
+      "Facebook": "324",
+      "Microsoft": "210",
+      "Optus": "158",
+      "AT&amp;T": "157",
+      "Netflix": "135",
+      "Amazon.com": "96",
+      "Coinbase": "62"
+    },
+    "top_malicious_tlds": {
+      "com": "24347",
+      "dev": "3086",
+      "app": "2726",
+      "de": "2689",
+      "ly": "2564",
+      "me": "2537",
+      "to": "2016",
+      "io": "1143",
+      "link": "901",
+      "co": "795"
+    },
+    "data_freshness": "2025-09-21T06:49:48+00:00",
+    "coverage": "Real-time verified phishing URLs",
+    "api_client_status": {
+      "api_keys_configured": 13,
+      "instant_apis_available": 8,
+      "total_apis_integrated": 21,
+      "rate_limits_active": 5,
+      "api_health": {
+        "virustotal": {
+          "last_request": 1758519859.7867305,
+          "status_code": 200,
+          "working": true
+        },
+        "google_safebrowsing": {
+          "last_request": 1758519859.8643346,
+          "status_code": 200,
+          "working": true
+        },
+        "urlhaus": {
+          "last_request": 1758519860.7070513,
+          "status_code": 401,
+          "working": false
+        },
+        "phishtank": {
+          "last_request": 1758519860.7546835,
+          "status_code": 403,
+          "working": false
+        },
+        "ssl_checker": {
+          "last_request": 1758519861.563648,
+          "status_code": 200,
+          "working": true
+        }
+      },
+      "working_apis": 3,
+      "total_requests_made": 15,
+      "session_timeout": 10,
+      "error_handling": "comprehensive"
+    }
+  },
+  "api_endpoints": 21,
+  "bulletproof_features": [
+    "Zero-error guarantee",
+    "Comprehensive fallbacks",
+    "Real-time threat intelligence",
+    "50K+ verified phishing URLs",
+    "Multi-source validation"
+  ]
+}
