@@ -46,7 +46,7 @@ CyberGuardian is a comprehensive, local-first cybersecurity platform designed fo
 <img src="images/phishing-detector-page.png" width="100%" alt="Phishing Detector">
 
 ### Threat Intelligence
-<img src="images/threat-detectot-page.png" width="100%" alt="Threat Intelligence">
+<img src="images/threat-detection-page.png" width="100%" alt="Threat Intelligence">
 
 ### Vulnerability Scanner
 <img src="images/vulnerability-scanner-page.png" width="100%" alt="Vulnerability Scanner">
