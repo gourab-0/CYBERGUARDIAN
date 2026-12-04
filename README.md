@@ -1,119 +1,95 @@
-# 🛡️ CyberGuardian: Advanced Security Analysis Platform
+# CyberGuardian
 
-![CyberGuardian Banner](https://img.shields.io/badge/Security-Enterprise--Grade-red?style=for-the-badge&logo=shield)
-![Status](https://img.shields.io/badge/Status-Production--Ready-green?style=for-the-badge)
+**Status: Active development**
 
-CyberGuardian is a comprehensive, local-first cybersecurity platform designed for deep threat intelligence and vulnerability assessment. It combines a high-performance Python backend with a modern React dashboard to provide industry-standard scanning without relying on external cloud databases.
+CyberGuardian is a local cybersecurity project with a Flask API and a React dashboard. Its current code includes account registration and login, phishing detection, vulnerability scanning, and local scan-history storage.
 
----
+## Current capabilities
 
-## 🌟 Key Features
+- **Phishing detection:** The backend loads the bundled machine-learning model and exposes `POST /api/phishing/scan`.
+- **PhishTank blacklist lookup:** The analyzer reads the `urls` array in `backend/database/threat_intelligence/phishtank_verified_urls_blacklist.json`. That array contains **50,864 URL entries**, counted from the bundled file. The later metadata in that JSON file is incomplete and is not used by the analyzer.
+- **Scanning:** The API exposes comprehensive and vulnerability scan endpoints. Individual scanner tools depend on the installed Python packages and any external scanner services they use.
+- **Accounts and history:** Registration and login use JWT access tokens and Werkzeug password hashing. App records are stored in SQLite.
+- **Dashboard:** A React interface is included in `frontend/dashboard`.
 
-### 🔍 Comprehensive Security Scanning
-- **WHOIS & DNS Analysis**: Deep-dive into domain registration, ownership, and full DNS record examination (SPF, DMARC, DKIM).
-- **SSL Certificate Audit**: Full inspection of CA, validity, and encryption cipher suites.
-- **Network Mapping**: IP Geolocation and common port scanning (21, 22, 25, 53, 80, 443).
+The backend health endpoint is `GET /api/health`. Other API routes are defined in `backend/app.py`.
 
-### 🧠 Threat Intelligence (PhishTank Integrated)
-- **Verified Threat Data**: Integrated with over 50,000+ verified phishing URLs for instant blacklist checking.
-- **ML Phishing Detection**: Real-time analysis of suspicious URLs using specialized machine learning models.
-- **Threat Scoring**: Proprietary 0-100 risk scoring algorithm based on multi-vector analysis.
+## Dashboard screenshots
 
-### 🔐 Local-First & Private
-- **Zero Cloud Dependency**: Replaced Supabase/Firebase with a local SQLite database for complete data sovereignty.
-- **Secure Auth**: JWT-based authentication with bcrypt password hashing.
+### Landing page
+<img src="images/landingpage.png" width="100%" alt="Landing page">
 
----
+### User dashboard
+<img src="images/dashboard-user.png" width="100%" alt="User dashboard">
 
-## 📸 Dashboard Preview
+### Guest dashboard
+<img src="images/dashboard-guest.png" width="100%" alt="Guest dashboard">
 
-### Landing Page
-<img src="images/landingpage.png" width="100%" alt="Landing Page">
+### Login
+<img src="images/loginpage.png" width="100%" alt="Login page">
 
-### User Dashboard
-<img src="images/dashboard-user.png" width="100%" alt="Main Dashboard">
+### Registration
+<img src="images/registerpage.png" width="100%" alt="Registration page">
 
-### Guest Dashboard
-<img src="images/dashboard-guest.png" width="100%" alt="Guest Dashboard">
+### Phishing detector
+<img src="images/phishing-detector-page.png" width="100%" alt="Phishing detector">
 
-### Login Page
-<img src="images/loginpage.png" width="100%" alt="Login Page">
+### Threat detection
+<img src="images/threat-detection-page.png" width="100%" alt="Threat detection">
 
-### Registration Page
-<img src="images/registerpage.png" width="100%" alt="Registration Page">
+### Vulnerability scanner
+<img src="images/vulnerability-scanner-page.png" width="100%" alt="Vulnerability scanner">
 
-### Phishing Detector
-<img src="images/phishingdet.png" width="100%" alt="Phishing Detector">
+### Full scan
+<img src="images/fullscan-page.png" width="100%" alt="Full scan">
 
-### Threat Intelligence
-<img src="images/threatdet.png" width="100%" alt="Threat Intelligence">
+## Project layout
 
-### Vulnerability Scanner
-<img src="images/vulnerability-scanner.png" width="100%" alt="Vulnerability Scanner">
-
-### Full Security Scan
-<img src="images/fullscanpage.png" width="100%" alt="Full Security Scan">
-
----
-
-## 🚀 Tech Stack
-
-- **Frontend**: React 18, TypeScript, Tailwind CSS, Framer Motion, Recharts.
-- **Backend**: Python 3.10, Flask, JWT-Extended, SQLAlchemy.
-- **Database**: SQLite (Local-first persistent storage).
-- **Scanning Engine**: `python-whois`, `dnspython`, `scikit-learn`, `pandas`.
-
----
-
-## 📂 Project Structure
-
-```bash
-CYBERGUARDIAN/
-├── backend/                # Flask API & Security Modules
-│   ├── data/               # Local SQLite storage (.db)
-│   ├── phishing_detector/  # ML Models for URL analysis
-│   ├── threat_detection/   # Log analysis & threat detection
-│   └── vulnerability_scanner/ # XSS, SQLi, and Header scanners
-├── frontend/               # React Dashboard
-│   └── dashboard/          # Source code, UI components, & state
-├── docker/                 # Deployment configurations
-└── .env.example            # Environment setup guide
+```text
+backend/                 Flask API, local SQLite access, and security modules
+  database/threat_intelligence/  PhishTank analyzer and bundled blacklist
+  phishing_detector/    Model, feature extraction, and sample URLs
+  vulnerability_scanner/ Scanner modules and orchestration
+frontend/dashboard/     React dashboard
+docker/                 Docker configuration
+images/                 Dashboard screenshots
 ```
 
----
+## Run locally
 
-## 🛠️ Installation & Setup
+### Backend
 
-### 1. Backend Setup
-```bash
+From the repository root:
+
+```powershell
 cd backend
-python -m venv venv
-source venv/bin/activate # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 python app.py
 ```
 
-### 2. Frontend Setup
-```bash
+The API listens on `http://localhost:5000` by default. Configure local values through environment variables or `backend/.env`; do not commit `.env` files.
+
+### Dashboard
+
+In another terminal:
+
+```powershell
 cd frontend/dashboard
-npm install
-cp .env.example .env
+npm ci
 npm start
 ```
 
----
+The dashboard runs on `http://localhost:3000` by default.
 
-## 🧪 Testing the Platform
-1. **Registration**: Create a local account (verified against bcrypt hashing).
-2. **Comprehensive Scan**: Enter a domain (e.g., `google.com`) to see WHOIS, DNS, and SSL data.
-3. **Phishing Check**: Test a URL against the integrated 50,000+ PhishTank records.
-4. **Reports**: Generate detailed security audits in the "Reports" section.
+## Verify the checkout
 
----
+From the repository root, compile the backend Python files:
 
-## 🤝 Contributing
-Contributions are welcome! Please feel free to submit a Pull Request.
+```powershell
+python -m compileall -q backend
+```
 
----
-*Built for security researchers and enterprise administrators.*
+For the dashboard, run `npm ci` and `npm run build` from `frontend/dashboard`.
