@@ -12,7 +12,11 @@ from datetime import datetime
 from urllib.parse import urlparse
 import dns.resolver
 import whois
-import geoip2.database
+try:
+    import geoip2.database
+except ImportError:
+    # GeoIP support is optional; scans continue without a local GeoIP reader.
+    geoip2 = None
 import ssl
 import subprocess
 import concurrent.futures

@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-CyberGuardian PhishTank Threat Intelligence Analyzer
-Integrates 50,000+ verified phishing URLs for enhanced security scanning
-"""
+"""Load and query the bundled PhishTank blacklist URL entries."""
 
 import pandas as pd
 import csv
@@ -13,6 +10,8 @@ from urllib.parse import urlparse
 import hashlib
 from typing import Dict, List, Optional, Set, Tuple
 import logging
+import re
+from pathlib import Path
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -20,19 +19,17 @@ logger = logging.getLogger(__name__)
 
 class PhishTankAnalyzer:
     """
-    PhishTank Threat Intelligence Integration for CyberGuardian
-    Features: URL blacklist, threat pattern analysis, risk assessment
+    PhishTank blacklist lookup for CyberGuardian.
     """
     
     def __init__(self, csv_path: str = None):
         if csv_path is None:
-            # Get the directory of this file and construct the path
-            import os
-            current_dir = os.path.dirname(os.path.abspath(__file__))
-            csv_path = os.path.join(current_dir, "phishtank_verified_urls.csv")
+            current_dir = Path(__file__).resolve().parent
+            csv_path = str(current_dir / "phishtank_verified_urls_blacklist.json")
         
         self.csv_path = csv_path
-        self.db_path = csv_path.replace('.csv', '_database.sqlite')
+        source_path = Path(csv_path)
+        self.db_path = str(source_path.with_name(f"{source_path.stem}_database.sqlite"))
         self.data = None
         self.url_blacklist = set()
         self.domain_blacklist = set()
@@ -46,14 +43,17 @@ class PhishTankAnalyzer:
         self.analyze_threats()
     
     def load_data(self) -> bool:
-        """Load PhishTank CSV data with error handling"""
+        """Load blacklist URLs from the bundled JSON or a compatible CSV."""
         try:
             logger.info(f"Loading PhishTank data from {self.csv_path}")
+
+            if Path(self.csv_path).suffix.lower() == '.json':
+                urls = self._load_json_urls(Path(self.csv_path))
+                self.data = pd.DataFrame({'url': urls})
+            else:
+                self.data = pd.read_csv(self.csv_path, encoding='utf-8', low_memory=False)
             
-            # Read CSV with proper encoding
-            self.data = pd.read_csv(self.csv_path, encoding='utf-8', low_memory=False)
-            
-            logger.info(f"✅ Loaded {len(self.data)} verified phishing URLs")
+            logger.info(f"Loaded {len(self.data)} blacklist URL entries")
             logger.info(f"📊 Data columns: {list(self.data.columns)}")
             
             return True
@@ -61,6 +61,52 @@ class PhishTankAnalyzer:
         except Exception as e:
             logger.error(f"❌ Failed to load PhishTank data: {e}")
             return False
+
+    @staticmethod
+    def _load_json_urls(path: Path) -> List[str]:
+        """Read the JSON urls array even when later metadata is truncated."""
+        text = path.read_text(encoding='utf-8')
+        try:
+            document = json.loads(text)
+        except json.JSONDecodeError:
+            document = None
+
+        if isinstance(document, dict):
+            urls = document.get('urls')
+            if not isinstance(urls, list):
+                raise ValueError("JSON blacklist must contain a 'urls' array")
+        else:
+            match = re.search(r'"urls"\s*:\s*\[', text)
+            if not match:
+                raise ValueError("JSON blacklist does not contain a 'urls' array")
+
+            decoder = json.JSONDecoder()
+            position = match.end()
+            urls = []
+            first = True
+            while True:
+                while position < len(text) and text[position].isspace():
+                    position += 1
+                if position < len(text) and text[position] == ']':
+                    break
+                if not first:
+                    if position >= len(text) or text[position] != ',':
+                        raise ValueError("Malformed value in JSON blacklist urls array")
+                    position += 1
+                    while position < len(text) and text[position].isspace():
+                        position += 1
+                try:
+                    value, position = decoder.raw_decode(text, position)
+                except json.JSONDecodeError as error:
+                    raise ValueError("Malformed value in JSON blacklist urls array") from error
+                if not isinstance(value, str):
+                    raise ValueError("JSON blacklist urls must be strings")
+                urls.append(value)
+                first = False
+
+        if any(not isinstance(url, str) for url in urls):
+            raise ValueError("JSON blacklist urls must be strings")
+        return [url for url in urls if url.strip()]
     
     def create_database(self) -> bool:
         """Create SQLite database for fast lookups"""
@@ -102,14 +148,14 @@ class PhishTankAnalyzer:
                         (phish_id, url, domain, url_hash, target, submission_time, verification_time, online)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ''', (
-                        row['phish_id'],
+                        row.get('phish_id'),
                         url,
                         domain,
                         url_hash,
-                        row['target'],
-                        row['submission_time'],
-                        row['verification_time'],
-                        row['online']
+                        row.get('target'),
+                        row.get('submission_time'),
+                        row.get('verification_time'),
+                        row.get('online')
                     ))
                 except Exception as e:
                     logger.warning(f"⚠️ Error inserting row: {e}")
@@ -155,7 +201,10 @@ class PhishTankAnalyzer:
             logger.info("📈 Analyzing threat patterns...")
             
             # Analyze by target
-            target_counts = self.data['target'].value_counts()
+            target_counts = (
+                self.data['target'].dropna().value_counts()
+                if 'target' in self.data.columns else pd.Series(dtype='int64')
+            )
             self.target_patterns = target_counts.to_dict()
             
             # Analyze by domain TLD
@@ -177,12 +226,15 @@ class PhishTankAnalyzer:
                 'total_urls': len(self.data),
                 'unique_domains': len(self.domain_blacklist),
                 'top_targets': dict(target_counts.head(10)),
-                'top_tlds': dict(tld_counts.head(10)),
-                'most_recent': self.data['submission_time'].max(),
-                'oldest': self.data['submission_time'].min(),
-                'all_online': len(self.data[self.data['online'] == 'yes']),
-                'all_verified': len(self.data[self.data['verified'] == 'yes'])
+                'top_tlds': dict(tld_counts.head(10))
             }
+            if 'submission_time' in self.data.columns:
+                self.threat_stats['most_recent'] = self.data['submission_time'].max()
+                self.threat_stats['oldest'] = self.data['submission_time'].min()
+            if 'online' in self.data.columns:
+                self.threat_stats['all_online'] = len(self.data[self.data['online'] == 'yes'])
+            if 'verified' in self.data.columns:
+                self.threat_stats['all_verified'] = len(self.data[self.data['verified'] == 'yes'])
             
             logger.info("✅ Threat analysis completed")
             
@@ -302,7 +354,8 @@ class PhishTankAnalyzer:
         """Export blacklist in various formats"""
         try:
             if output_path is None:
-                output_path = self.csv_path.replace('.csv', f'_blacklist.{format}')
+                source_path = Path(self.csv_path)
+                output_path = str(source_path.with_name(f"{source_path.stem}_export.{format}"))
             
             blacklist_data = {
                 'urls': list(self.url_blacklist),
@@ -386,10 +439,10 @@ if __name__ == "__main__":
         # Display statistics
         stats = analyzer.get_threat_stats()
         print("\n📊 THREAT INTELLIGENCE STATISTICS:")
-        print(f"   Total Verified URLs: {stats['total_urls']:,}")
+        print(f"   Blacklist URL entries: {stats['total_urls']:,}")
         print(f"   Unique Domains: {stats['unique_domains']:,}")
-        print(f"   All Online: {stats['all_online']:,}")
-        print(f"   All Verified: {stats['all_verified']:,}")
+        print(f"   All Online: {stats.get('all_online', 'not provided by the bundled data')}")
+        print(f"   All Verified: {stats.get('all_verified', 'not provided by the bundled data')}")
         
         print(f"\n🎯 TOP TARGETED BRANDS:")
         for target, count in list(stats['top_targets'].items())[:5]:
@@ -421,4 +474,4 @@ if __name__ == "__main__":
         
     except Exception as e:
         print(f"\n❌ Error: {e}")
-        print("📝 Note: Ensure phishtank_verified_urls.csv exists in threat_intelligence folder")
+        print("📝 Note: Ensure the bundled phishtank_verified_urls_blacklist.json file exists")
